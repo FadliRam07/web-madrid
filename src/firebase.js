@@ -1,20 +1,24 @@
-// src/firebase.js - VERSI HARD-CODED (AMAN UNTUK DEVELOPMENT LOCAL)
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence } from 'firebase/auth';
 
-// KONFIGURASI LANGSUNG (TIDAK PERLU .env.local)
 const firebaseConfig = {
-  apiKey: "AIzaSyBLbEk43i28PhWcvYzrfFr8pdQv_yQ49Y8",
-  authDomain: "real-madrid-fanbase.firebaseapp.com",
-  projectId: "real-madrid-fanbase",
-  storageBucket: "real-madrid-fanbase.firebasestorage.app",
-  messagingSenderId: "513236015190",
-  appId: "1:513236015190:web:149639466e2374692e03f7"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
-console.log("✅ Firebase initialized successfully!");
+// 🔑 PENTING: Set persistence untuk production
+setPersistence(auth, browserLocalPersistence)
+  .then(() => {
+    console.log("✅ Auth state persistence set to browserLocalPersistence");
+  })
+  .catch((error) => {
+    console.error("❌ Failed to set auth persistence:", error);
+  });
